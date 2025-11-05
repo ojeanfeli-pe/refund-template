@@ -1,43 +1,43 @@
-//SELECIONA OS ELEMENTOS DO FORMULÁRIO
+// Seleciona os elementos do formulário
 const form = document.querySelector("form")
 const amount = document.getElementById("amount")
 const expense = document.getElementById("expense")
 const category = document.getElementById("category")
 
-//Seleciona os elementos da lista
+// Seleciona os elementos da lista
 const expenseList = document.querySelector("ul")
-const expensesTotal = document.querySelector("aside header p h2'")
+const expensesTotal = document.querySelector("aside header h2")
 const expenseQuantity = document.querySelector("aside header p span")
 
-//CAPTURA O EVENTO DE INPUT PARA FORMATAR O VALOR
+// Captura o evento de input para formatar o valor
 amount.oninput = () => {
-    //Obtem o valor atual do input e remove os caracteres não numéricos
+    // Obtém o valor atual do input e remove os caracteres não numéricos
     let value = amount.value.replace(/\D/g, "")
 
-    //Transformar o valor em centavos (exemplo: 150/100 = 1.5 que é equivalente a R$ 1,50)
+    // Transformar o valor em centatos (exemplo: 150/100 = 1.5 é equivalente a R$ 1,50)
     value = Number(value) / 100
 
-    //Atualiza o valor do input.
-    amount.value = formatCurrencyBRL(value) 
+    // Atualiza o valor do input
+    amount.value = formatCurrencyBRL(value)
 }
 
-function formatCurrencyBRL(value){
-    //Formata o valor no padrão BRL (Real)
-    value = value.toLocaleString("pr-BR",{
+function formatCurrencyBRL(value) {
+    // Formata o valor no padrão BRL (Real Brasileiro)
+    value = value.toLocaleString("pt-BR", {
         style: "currency",
-        currency: "BRL",
+        currency: "BRL"
     })
 
-    //Retorna o valor formatado
+    // Retorna o valor formatado 
     return value
 }
 
-//CAPTURA O EVENTO DE SUBMIT DO FORMULÁRIO PARA OBTER OS VALORES
-form.onsubmit = (event) =>{
-    //PREVINE O COMPORTAMENTO PADRÃO DE RECARREGAR A PÁGINA
+// Captura o evento de submit do formulário para obter os valores 
+form.onsubmit = (event) => {
+    // Previne o comportamento padrão de recarregar a página
     event.preventDefault()
 
-    //CRIA UM OBJETO COM OS DETALHES NA NOVA DESPESA
+    // Cria um objeto com os detalhes da nova despesa
     const newExpense = {
         id: new Date().getTime(),
         expense: expense.value,
@@ -47,58 +47,63 @@ form.onsubmit = (event) =>{
         created_at: new Date(),
     }
 
-    //CHAMA A FUNÇÃO QUE IRÁ ADICIONAR O ITEM NA LISTA
+    // Chama a função que irá adicionar o item na lista
     expenseAdd(newExpense)
 }
 
-//Adiciona um novo item na lista
-function expenseAdd(newExpense){
-    try{
-       //Cria o elemento de li para adicionar o item (li) na lista que é (ul)
-       const expenseItem = document.createElement("li")
-       expenseItem.classList.add("expense")
+// Adiciona um novo item na lista
+function expenseAdd(newExpense) {
+    try {
+        // Cria o elemento para a adicionar o item (li) na lista (ul)
+        const expenseItem = document.createElement("li")
+        expenseItem.classList.add("expense")
 
-        //Cria o icone da categoria.
+        // Cria o ícone da categoria
         const expenseIcon = document.createElement("img")
         expenseIcon.setAttribute("src", `img/${newExpense.category_id}.svg`)
         expenseIcon.setAttribute("alt", newExpense.category_name)
 
-        //Cria a info da despensa
+        // Cria a info da despesa
         const expenseInfo = document.createElement("div")
         expenseInfo.classList.add("expense-info")
 
-        //Cria no nome da despensa.
+        // Cria o nome da despesa
         const expenseName = document.createElement("strong")
         expenseName.textContent = newExpense.expense
 
-        //Cria a categoria da despesa.
+        // Cria a categoria da despesa
         const expenseCategory = document.createElement("span")
         expenseCategory.textContent = newExpense.category_name
 
-        //Adiciona name e category na div das informações da despesa.
+        // Adiciona o nome e a categoria na div das informações da despesa
         expenseInfo.append(expenseName, expenseCategory)
 
-        //Cria o valor da despesa 
+        // Cria o valor da despesa
         const expenseAmount = document.createElement("span")
         expenseAmount.classList.add("expense-amount")
         expenseAmount.innerHTML = `<small>R$</small>${newExpense.amount.toUpperCase().replace("R$", "")}`
 
-        //Cria o icone de remover
+        // Cria o ícone de remover
         const removeIcon = document.createElement("img")
         removeIcon.classList.add("remove-icon")
         removeIcon.setAttribute("src", "img/remove.svg")
-        removeIcon.setAttribute("alt","remover")
-        
-        //Adiciona as informações no item
+        removeIcon.setAttribute("alt", "Remover")
+
+        // Adiciona as informações no item
         expenseItem.append(expenseIcon, expenseInfo, expenseAmount, removeIcon)
 
-        //Adiciona o item na lista
+        // Adiciona o item na lista
         expenseList.append(expenseItem)
 
-        //Atualiza os totais
+        // Limpa o formulário para adicionar um item novo
+        formClear()
+
+        // Atualiza os totais
         updateTotals()
-    }catch(error){
-        alert("Não foi possível atualizar a lista de despesas")
+
+
+    } catch (error) {
+        alert("Não foi possível atualizar a lista de despesas.")
         console.log(error)
     }
 }
@@ -153,3 +158,30 @@ function updateTotals() {
     }
 }
 
+// Evento que captura o clique nos itens da lista
+expenseList.addEventListener("click", function (event) {
+
+    // Verificar se o elemento clicado é o ícone de remover
+    if (event.target.classList.contains("remove-icon")) {
+
+        // Obtém a li pai do elemento clicado
+        const item = event.target.closest(".expense")
+
+        // Remove o item da lista
+        item.remove()
+    }
+
+    // Atualiza os totais
+    updateTotals()
+
+})
+
+// Limpa os inputs do formulário 
+function formClear() {
+    expense.value = ""
+    category.value = ""
+    amount.value = ""
+
+    // Coloca o foco no input de amount
+    expense.focus()
+}
