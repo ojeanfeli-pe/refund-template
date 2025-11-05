@@ -110,6 +110,30 @@ function updateTotals(){
         
         //Atualiza a quantidade de itens da lista
         expenseQuantity.textContent = `${items.length} ${items.length > 1 ? "despesas" : "despesa"}`
+
+        //Variavel para incrementar o total
+        let total = 0
+
+        //Percorre cada item (li) da lista (ul)
+        for(let item = 0; item < items.length; item++){
+            const itemAmount = items[item].querySelector(".expense-amount")
+
+            //R$45,00
+            let value = itemAmount.textContent.replace(/[^\d]/g, "").replace(",",".")
+
+            //Converte o valor para float
+            value = parseFloat(value)
+
+            //Verifica se é um número válido
+            if(isNaN(value)){
+                return alert(
+                    "Não foi possível calcular o total. O valor não parece ser um número"
+                )
+            }
+
+            //Incrementar o valor total
+            total += Number(value)
+        }
     } catch (error) {
         console.log(error)
         alert("Não foi possível atualizar os totais.")
