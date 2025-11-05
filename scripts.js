@@ -48,7 +48,10 @@ form.onsubmit = (event) =>{
 
 function expenseAdd(newExpense){
     try{
-       
+       //Cria o elemento de li para adicionar o item (li) na lista que é (ul)
+       const expenseItem = document.createElement("li")
+       expenseItem.classList.add()
+
     }catch(error){
         alert("Não foi possível atualizar a lista de despesas")
         console.log(error)
